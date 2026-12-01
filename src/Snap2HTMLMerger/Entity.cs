@@ -1,44 +1,30 @@
 namespace Snap2HTMLMerger;
 
+/// <summary>
+/// 一个由 Snap2HTML 2.5+ 生成的快照文件（数据格式 V2）
+/// </summary>
 public class SnapHtmlInfo
 {
     public required string FileName { get; set; }
     public required string Title { get; set; }
     public required long NumberOfFiles { get; set; }
-    public required bool LinkFiles { get; set; }
-    public required string LinkProtocol { get; set; }
-    public required string LinkRoot { get; set; }
-    public required string SourceRoot { get; set; }
-    public long TotalSize => SnapInfos.Sum(x => x.TotalSize);
-    public List<SnapInfo> SnapInfos { get; set; } = [];
+    public required long TotalBytes { get; set; }
+    public required long Timestamp { get; set; }
+    public List<SnapDirInfo> Dirs { get; set; } = [];
 }
 
-public class SnapInfo
+/// <summary>
+/// 数据格式 V2 中的一个目录项，索引即该目录在快照内的 ID。
+/// 字符串均保留源文件中的 JavaScript 转义形式，合并时原样写出。
+/// </summary>
+public class SnapDirInfo
 {
-    public required string Path { get; set; }
-    public required string ModifiedDate { get; set; }
-    public List<SnapFileInfo> Files { get; set; } = [];
-    public required long TotalSize { get; set; }
-    public required int[] AssociatedSnapFileInfoIndexes { get; set; }
-    
-    public override string ToString()
-    {
-        var pathInfo = $"{Path}*0*{ModifiedDate}";
-        var filesInfo = Files.Select(x => x.ToString());
-        List<object> array =
-            [pathInfo, ..filesInfo, TotalSize, string.Join('*', AssociatedSnapFileInfoIndexes)]; 
-        return string.Join(',', array.Select(x => x is string ? $"\"{x}\"" : x.ToString()));
-    }
-}
-
-public class SnapFileInfo
-{
-    public required string FileName { get; set; }
-    public required long Size { get; set; }
-    public required string ModifiedDate { get; set; }
-
-    public override string ToString()
-    {
-        return $"{FileName}*{Size}*{ModifiedDate}";
-    }
+    /// <summary>"name*size36*date36"（不含首尾引号）</summary>
+    public required string FolderItem { get; set; }
+    /// <summary>父目录在快照内的 ID，根目录为 -1</summary>
+    public required long ParentId { get; set; }
+    /// <summary>"1*2*3" 形式的子目录 ID 列表，可能为空字符串</summary>
+    public required string SubdirIds { get; set; }
+    /// <summary>每个文件为 "name*size36*date36"（不含首尾引号）</summary>
+    public List<string> Files { get; set; } = [];
 }

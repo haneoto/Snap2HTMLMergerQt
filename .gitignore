@@ -369,3 +369,10 @@ FodyWeavers.xsd
 
 # macOS shit
 .DS_Store
+
+# Qt UI / build outputs
+qt-ui/.venv/
+qt-ui/__pycache__/
+dist/
+_tmp/
+*.zip
